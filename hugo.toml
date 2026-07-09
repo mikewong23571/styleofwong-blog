@@ -1,0 +1,103 @@
+# ===== 基础配置 =====
+baseURL = "https://styleofwong.cn/"
+locale = "zh-CN"
+defaultContentLanguage = "zh-cn"
+title = "王辉赳的小站"
+theme = "PaperMod"
+paginate = 10
+enableRobotsTXT = true
+enableEmoji = true
+buildDrafts = false
+buildFuture = false
+pygmentsUseClasses = true
+
+# ===== 作者信息 =====
+[author]
+  name = "王辉赳"
+  email = "mikewong23571@gmail.com"
+
+# ===== 主页 Profile 显示 =====
+[params.homeInfoParams]
+  Title = "你好,我是王辉赳 👋"
+  Content = """
+  程序员 / 算法爱好者 / 游戏玩家,目前专注于 **AI 领域**。
+  
+  这里是我用来分享知识的个人小站,记录学习笔记、算法研究、编程经验与一些想法。
+  """
+
+# ===== 通用参数 =====
+[params]
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowWordCount = true
+  ShowToc = true
+  TocOpen = false
+  hideMeta = false
+  hideSummary = false
+  description = "王辉赳的个人博客 - 分享 AI、算法、编程与游戏的个人小站"
+  DateFormat = "2006-01-02"
+
+  [params.assets]
+    favicon = "/favicon.ico?v=20260706"
+    favicon16x16 = "/favicon-16x16.png?v=20260706"
+    favicon32x32 = "/favicon-32x32.png?v=20260706"
+    apple_touch_icon = "/apple-touch-icon.png?v=20260706"
+
+  [params.editPost]
+    URL = ""
+    Text = ""
+    appendFilePath = false
+
+  [params.footer]
+    text = "[粤ICP备2026089893号](https://beian.miit.gov.cn/)"
+
+# ===== 社交图标(可选,先留 GitHub) =====
+[[params.socialIcons]]
+  name = "github"
+  url = "https://github.com/"
+
+# ===== 搜索功能 =====
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+# ===== 菜单 =====
+[[menu.main]]
+  identifier = "home"
+  name = "首页"
+  url = "/"
+  weight = 1
+[[menu.main]]
+  identifier = "posts"
+  name = "文章"
+  url = "/posts/"
+  weight = 2
+[[menu.main]]
+  identifier = "archives"
+  name = "归档"
+  url = "/archives/"
+  weight = 3
+[[menu.main]]
+  identifier = "tags"
+  name = "标签"
+  url = "/tags/"
+  weight = 4
+[[menu.main]]
+  identifier = "search"
+  name = "搜索"
+  url = "/search/"
+  weight = 5
+
+# ===== Markdown 渲染 =====
+[markup]
+  [markup.highlight]
+    style = "dracula"
+    lineNos = false
+    codeFences = true
+    guessSyntax = true
+    tabWidth = 2
+  [markup.goldmark.renderer]
+    unsafe = true
