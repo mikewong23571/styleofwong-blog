@@ -2,6 +2,7 @@
 baseURL = "https://styleofwong.cn/"
 locale = "zh-CN"
 defaultContentLanguage = "zh-cn"
+defaultContentLanguageInSubdir = false
 title = "王辉赳的小站"
 theme = "PaperMod"
 paginate = 10
@@ -10,6 +11,39 @@ enableEmoji = true
 buildDrafts = false
 buildFuture = false
 pygmentsUseClasses = true
+
+# ===== 多语言 =====
+# 中文保留现有根路径；英文页面发布在 /en/ 下。文章使用
+# content/posts/<slug>.md 与 content/posts/<slug>.en.md 配对。
+[languages]
+  [languages."zh-cn"]
+    locale = "zh-CN"
+    label = "中文"
+    direction = "ltr"
+    title = "王辉赳的小站"
+    weight = 1
+
+    [languages."zh-cn".params]
+      languageAltTitle = "中文"
+
+  [languages.en]
+    locale = "en-US"
+    label = "English"
+    direction = "ltr"
+    title = "Wang Huijiu's Site"
+    weight = 2
+
+    [languages.en.params]
+      languageAltTitle = "English"
+      description = "Wang Huijiu's personal blog about AI, algorithms, programming, and games."
+
+    [languages.en.params.homeInfoParams]
+      Title = "Hello, I'm Wang Huijiu 👋"
+      Content = """
+      Programmer / AI enthusiast / gamer, currently focused on **AI**.
+
+      I use this site to share notes and ideas on AI, algorithms, programming, and games.
+      """
 
 # ===== 作者信息 =====
 [author]
@@ -27,6 +61,8 @@ pygmentsUseClasses = true
 
 # ===== 通用参数 =====
 [params]
+  env = "production"
+  images = ["/apple-touch-icon.png"]
   defaultTheme = "auto"
   ShowReadingTime = true
   ShowShareButtons = false
@@ -53,7 +89,10 @@ pygmentsUseClasses = true
     appendFilePath = false
 
   [params.footer]
-    text = "[粤ICP备2026089893号](https://beian.miit.gov.cn/)"
+    icp_number = "粤ICP备2026089893号"
+    icp_url = "https://beian.miit.gov.cn/"
+    public_security_number = "粤公网安备44030002014478号"
+    public_security_url = "https://beian.mps.gov.cn/#/query/webSearch?code=44030002014478"
 
 # ===== 社交图标(可选,先留 GitHub) =====
 [[params.socialIcons]]
@@ -64,30 +103,61 @@ pygmentsUseClasses = true
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 
+# ===== 统计分析 (Analytics) =====
+[services]
+  [services.googleAnalytics]
+    ID = "G-PYMKPEVHGT"
+
 # ===== 菜单 =====
-[[menu.main]]
+[[languages."zh-cn".menus.main]]
   identifier = "home"
   name = "首页"
   url = "/"
   weight = 1
-[[menu.main]]
+[[languages."zh-cn".menus.main]]
   identifier = "posts"
   name = "文章"
   url = "/posts/"
   weight = 2
-[[menu.main]]
+[[languages."zh-cn".menus.main]]
   identifier = "archives"
   name = "归档"
   url = "/archives/"
   weight = 3
-[[menu.main]]
+[[languages."zh-cn".menus.main]]
   identifier = "tags"
   name = "标签"
   url = "/tags/"
   weight = 4
-[[menu.main]]
+[[languages."zh-cn".menus.main]]
   identifier = "search"
   name = "搜索"
+  url = "/search/"
+  weight = 5
+
+[[languages.en.menus.main]]
+  identifier = "home"
+  name = "Home"
+  url = "/"
+  weight = 1
+[[languages.en.menus.main]]
+  identifier = "posts"
+  name = "Posts"
+  url = "/posts/"
+  weight = 2
+[[languages.en.menus.main]]
+  identifier = "archives"
+  name = "Archives"
+  url = "/archives/"
+  weight = 3
+[[languages.en.menus.main]]
+  identifier = "tags"
+  name = "Tags"
+  url = "/tags/"
+  weight = 4
+[[languages.en.menus.main]]
+  identifier = "search"
+  name = "Search"
   url = "/search/"
   weight = 5
 
