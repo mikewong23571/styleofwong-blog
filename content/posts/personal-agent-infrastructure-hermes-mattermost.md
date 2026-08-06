@@ -1,7 +1,7 @@
 ---
 title: "我的个人 Agent 基础设施：用 Hermes 与 Mattermost 搭一套可治理的控制面"
 date: 2026-08-05T21:57:34+08:00
-draft: true
+draft: false
 toc: true
 tags: ["架构", "Hermes", "Mattermost", "AI Agent", "自托管", "个人基础设施"]
 categories: ["技术/架构"]
