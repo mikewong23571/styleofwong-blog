@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450">
+  <defs>
+    <marker id="fw-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <marker id="fw-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="fw-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <pattern id="host-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#FECACA" stroke-width="2" />
+    </pattern>
+    <pattern id="wall-stripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#DC2626" />
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#991B1B" stroke-width="3" />
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10.5px; font-weight: 500; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="960" height="450" fill="#F8FAFC" rx="12" />
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">2.3.2 GPU 硅片内显存边界与硬件防火墙（CPR 剖面）</text>
+  <rect x="668" y="16" width="268" height="24" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.2" />
+  <text x="802" y="32" text-anchor="middle" class="tag" fill="#065F46">HBM 明文驻留 · 靠硬件防火墙而非显存加密</text>
+
+  <!-- Left Untrusted Exterior Zone -->
+  <rect x="24" y="60" width="248" height="356" rx="12" fill="url(#host-hatch)" stroke="#FCA5A5" stroke-width="1.8" />
+  <rect x="38" y="72" width="220" height="26" rx="6" fill="#991B1B" />
+  <text x="148" y="89" text-anchor="middle" class="tag" fill="#FFFFFF">外部不可信域（Host / 总线）</text>
+
+  <!-- Blocked Attack 1: Host Root BAR1 Read -->
+  <rect x="38" y="114" width="154" height="44" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5" />
+  <text x="115" y="133" text-anchor="middle" class="tag" fill="#991B1B">Host Root 越权读写</text>
+  <text x="115" y="149" text-anchor="middle" class="mono" fill="#B91C1C">MMIO / BAR1 访问</text>
+  <line x1="194" y1="136" x2="266" y2="136" stroke="#DC2626" stroke-width="2.4" marker-end="url(#fw-red)" />
+  <circle cx="282" cy="136" r="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" />
+  <path d="M277,131 L287,141 M287,131 L277,141" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" />
+
+  <!-- Legitimate Encrypted Packet into Airlock (box only, arrow drawn on top of border) -->
+  <rect x="38" y="190" width="154" height="50" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" />
+  <text x="115" y="211" text-anchor="middle" class="tag" fill="#1E3A8A">唯一合法入口</text>
+  <text x="115" y="229" text-anchor="middle" class="mono" fill="#1D4ED8">AES-GCM 密文流</text>
+
+  <!-- Blocked Attack 2: PCIe P2P Direct Write -->
+  <rect x="38" y="272" width="154" height="44" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5" />
+  <text x="115" y="291" text-anchor="middle" class="tag" fill="#991B1B">其他 PCIe 卡直写</text>
+  <text x="115" y="307" text-anchor="middle" class="mono" fill="#B91C1C">PCIe P2P / RDMA</text>
+  <line x1="194" y1="294" x2="266" y2="294" stroke="#DC2626" stroke-width="2.4" marker-end="url(#fw-red)" />
+  <circle cx="282" cy="294" r="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" />
+  <path d="M277,289 L287,299 M287,289 L277,299" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" />
+
+  <!-- Disabled Interfaces Box -->
+  <rect x="38" y="336" width="220" height="66" rx="8" fill="#FEF2F2" stroke="#F87171" stroke-width="1.4" />
+  <text x="148" y="355" text-anchor="middle" class="tag" fill="#991B1B">CC-On 硬件禁用接口</text>
+  <rect x="48" y="365" width="58" height="24" rx="5" fill="#FFFFFF" stroke="#FCA5A5" />
+  <text x="77" y="381" text-anchor="middle" class="mono" fill="#B91C1C">JTAG ✕</text>
+  <rect x="112" y="365" width="58" height="24" rx="5" fill="#FFFFFF" stroke="#FCA5A5" />
+  <text x="141" y="381" text-anchor="middle" class="mono" fill="#B91C1C">PMU ✕</text>
+  <rect x="176" y="365" width="72" height="24" rx="5" fill="#FFFFFF" stroke="#FCA5A5" />
+  <text x="212" y="381" text-anchor="middle" class="mono" fill="#B91C1C">MIG/MPS ✕</text>
+
+  <!-- GPU Silicon Package Armor -->
+  <rect x="316" y="60" width="620" height="356" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2.8" />
+  <rect x="356" y="48" width="244" height="24" rx="6" fill="#059669" />
+  <text x="478" y="64" text-anchor="middle" class="tag" fill="#FFFFFF">GPU 硅片封装边界（单卡独占分配给 1 CVM）</text>
+
+  <!-- Vertical Physical Firewall Wall (drawn AFTER GPU armor so badge is never clipped) -->
+  <rect x="292" y="60" width="22" height="128" rx="4" fill="url(#wall-stripe)" stroke="#991B1B" stroke-width="1.5" />
+  <rect x="292" y="242" width="22" height="174" rx="4" fill="url(#wall-stripe)" stroke="#991B1B" stroke-width="1.5" />
+  <rect x="275" y="72" width="56" height="38" rx="6" fill="#991B1B" stroke="#FFFFFF" stroke-width="1.5" />
+  <text x="303" y="88" text-anchor="middle" class="mono" fill="#FFFFFF">BAR0/1/2</text>
+  <text x="303" y="103" text-anchor="middle" class="xs" fill="#FECACA">硬件防火墙</text>
+
+  <!-- Airlock Entry Pipe piercing cleanly across the wall gap -->
+  <rect x="288" y="201" width="44" height="28" fill="#EFF6FF" />
+  <line x1="194" y1="215" x2="328" y2="215" stroke="#2563EB" stroke-width="3.2" marker-end="url(#fw-blue)" />
+
+  <!-- Airlock Chamber: Copy Engine / IDE Gate -->
+  <polygon points="334,174 470,158 470,272 334,256" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.2" />
+  <text x="404" y="196" text-anchor="middle" class="h2" fill="#1E3A8A">加解密气闸</text>
+  <text x="404" y="216" text-anchor="middle" class="mono" fill="#1D4ED8">CE / IDE Gate</text>
+  <text x="404" y="236" text-anchor="middle" class="xs" fill="#334155">线速解密 · IV 校验</text>
+  <text x="404" y="252" text-anchor="middle" class="xs" fill="#2563EB">密文进 → 明文出</text>
+
+  <!-- Plaintext Arrow: Airlock -> CPR -->
+  <line x1="472" y1="215" x2="516" y2="215" stroke="#059669" stroke-width="3.2" marker-end="url(#fw-green)" />
+  <text x="494" y="206" text-anchor="middle" class="xs" fill="#065F46">明文</text>
+
+  <!-- CPR Protected Compute & HBM Zone -->
+  <rect x="524" y="84" width="392" height="234" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" />
+  <rect x="524" y="84" width="392" height="28" rx="10" fill="#059669" />
+  <text x="720" y="102" text-anchor="middle" class="tag" fill="#FFFFFF">CPR 受保护计算与显存区（Confidential Protected Region）</text>
+
+  <!-- SM Compute Tile Grid (Visual geometry!) -->
+  <rect x="542" y="124" width="356" height="68" rx="8" fill="#F0FDF4" stroke="#10B981" stroke-width="1.4" />
+  <text x="556" y="143" class="tag" fill="#065F46">SM Tensor 计算阵列（全速明文执行）</text>
+  <g transform="translate(556, 152)">
+    <rect x="0" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="18" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="42" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="60" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="84" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="102" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="126" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="144" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="168" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="186" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="210" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="228" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="252" y="0" width="36" height="26" rx="4" fill="#10B981" /><text x="270" y="17" text-anchor="middle" class="mono" fill="#FFF">SM</text>
+    <rect x="294" y="0" width="36" height="26" rx="4" fill="#059669" /><text x="312" y="17" text-anchor="middle" class="mono" fill="#FFF">...</text>
+  </g>
+
+  <!-- High-bandwidth internal bus arrows -->
+  <line x1="578" y1="195" x2="578" y2="217" stroke="#059669" stroke-width="2.4" marker-start="url(#fw-green)" marker-end="url(#fw-green)" />
+  <line x1="862" y1="195" x2="862" y2="217" stroke="#059669" stroke-width="2.4" marker-start="url(#fw-green)" marker-end="url(#fw-green)" />
+  <text x="720" y="211" text-anchor="middle" class="xs" fill="#047857">片内超高带宽明文直访（零加密损耗）</text>
+
+  <!-- HBM Plaintext Memory Banks -->
+  <rect x="542" y="222" width="356" height="82" rx="8" fill="#F8FAFC" stroke="#059669" stroke-width="1.6" />
+  <text x="556" y="242" class="h2" fill="#065F46">片上显存 HBM（CPR 明文存储）</text>
+  <rect x="774" y="228" width="112" height="20" rx="10" fill="#FEF3C7" stroke="#D97706" />
+  <text x="830" y="242" text-anchor="middle" class="xs" fill="#92400E">明文 · 无显存加密</text>
+
+  <rect x="556" y="256" width="102" height="36" rx="6" fill="#ECFDF5" stroke="#34D399" />
+  <text x="607" y="278" text-anchor="middle" class="tag" fill="#065F46">模型权重</text>
+  <rect x="669" y="256" width="102" height="36" rx="6" fill="#ECFDF5" stroke="#34D399" />
+  <text x="720" y="278" text-anchor="middle" class="tag" fill="#065F46">激活值</text>
+  <rect x="782" y="256" width="104" height="36" rx="6" fill="#ECFDF5" stroke="#34D399" />
+  <text x="834" y="278" text-anchor="middle" class="tag" fill="#065F46">KV Cache</text>
+
+  <!-- Bottom Inside Silicon: GSP / SEC2 Lifecycle Strip -->
+  <rect x="334" y="336" width="582" height="64" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8" />
+  <polygon points="364,352 382,360 382,376 364,384 346,376 346,360" fill="#7C3AED" />
+  <text x="364" y="372" text-anchor="middle" class="mono" fill="#FFFFFF">GSP</text>
+  <text x="394" y="363" class="h2" fill="#4C1D95">GSP / SEC2 全生命周期管控</text>
+  <text x="394" y="383" class="xs" fill="#6D28D9">强制锁死防火墙规则 · 会话结束或复位时自动清零 HBM 显存</text>
+  <rect x="744" y="352" width="156" height="32" rx="8" fill="#FFFFFF" stroke="#8B5CF6" />
+  <text x="822" y="372" text-anchor="middle" class="tag" fill="#5B21B6">会话释放 → HBM 归零</text>
+
+  <!-- Footer Note -->
+  <text x="936" y="436" text-anchor="end" class="xs" fill="#64748B">注：依据官方 Threat Model，物理开盖封装探针与故障注入不在 GPU 威胁模型防护范围内。</text>
+</svg>

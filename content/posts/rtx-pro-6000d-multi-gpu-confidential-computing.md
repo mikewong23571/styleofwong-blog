@@ -70,15 +70,32 @@ summary: "深入拆解 PCIe 散卡（RTX PRO 6000D）多卡推理在 BAR1/ACS/IO
 
 ### 2.3 NVIDIA 官方机密计算架构与威胁模型（WP-12554-001 & 官方文档）
 
-在理解 PCIe 物理冲突后，再看 NVIDIA 官方是如何构建 GPU 机密计算的。依据白皮书 [《NVIDIA Secure AI with Blackwell and Hopper GPUs》（WP-12554-001）](https://docs.nvidia.com/nvidia-secure-ai-with-blackwell-and-hopper-gpus-whitepaper.pdf) 与官方文档 [Trust and Threat Model](https://docs.nvidia.com/confidential-computing/virtual-machines/dev/threat-model)，其核心架构由三大硬件支柱构成：
+在理解 PCIe 物理冲突后，再看 NVIDIA 官方是如何构建 GPU 机密计算的。依据白皮书 [《NVIDIA Secure AI with Blackwell and Hopper GPUs》（WP-12554-001）](https://docs.nvidia.com/nvidia-secure-ai-with-blackwell-and-hopper-gpus-whitepaper.pdf) 与官方文档 [Trust and Threat Model](https://docs.nvidia.com/confidential-computing/virtual-machines/dev/threat-model)，其硬件体系可以拆解为**控制面证明、片内显存边界、PCIe 数据面演进**三大支柱，以及由此决定的**三种官方硬件拓扑可行域**：
 
-![NVIDIA 机密计算官方架构全景（白皮书 WP-12554-001）](/images/rtx-pro-6000d-multi-gpu-confidential-computing/03-nvidia-cc-whitepaper-arch.svg)
+#### 2.3.1 片上信任根与双独立远程证明（Hardware RoT / GSP / SEC2 / SPDM）
 
-1. **片上信任根与远程证明（Hardware RoT / GSP / SEC2 / SPDM）**：GPU 出厂固化硬件信任根，由片上 **GSP** 与 **SEC2** 安全核负责安全启动、固件度量、临时会话密钥管理及复位清零；驱动通过 **SPDM** 建链认证。依据 [Trust and Threat Model](https://docs.nvidia.com/confidential-computing/virtual-machines/dev/threat-model)，**CPU 证明与 GPU 证明相互独立**——租户验证方必须同时核验 CPU TEE、每张 GPU 的固件度量/模式/证书吊销状态，以及 Guest 引导链，全部通过后才能释放密钥。
-2. **显存保护边界与硬件防火墙（CPR）**：官方文档明确指出，**GPU 显存内部依靠硬件访问控制（CPR 与 BAR0/BAR1/BAR2 防火墙）保护明文数据，而非显存加密**；同时在 `CC-On` 模式下禁用 JTAG 与性能计数器，并假设**整卡独占分配给单个 CVM**（**不支持 MIG、MPS 与 GPUDirect RDMA**；侵入式封装物理探针与故障注入亦不在 GPU 威胁模型范围内）。
-3. **PCIe 跨界传输的两代演进（Bounce Buffer vs. TEE-I/O）**：
-   * **Bounce Buffer 路径（Hopper / 通用）**：CVM 驱动使用 **AES-GCM-256** 加密数据写入非加密共享内存（SWIOTLB），再由 GPU **Copy Engine（CE）** 线速解密（配合滚动计数器防重放）写入 CPR；这是 PCIe 往返高频拷贝与延迟损耗的底层原因。
-   * **TEE-I/O 路径（Blackwell）**：搭配支持 **PCIe TDISP + IDE** 的新一代 CPU 与固件，实现链路层硬件在线加密（Inline Encryption）直访，消除软件 Bounce Buffer 拷贝开销。
+GPU 出厂固化硬件信任根（RoT），由片上 **GSP** 与 **SEC2** 安全核负责安全启动、固件度量、临时会话密钥管理及复位清零；驱动通过 **SPDM** 建链认证。依据 [Trust and Threat Model](https://docs.nvidia.com/confidential-computing/virtual-machines/dev/threat-model)，**CPU 证明与 GPU 证明相互独立**——租户验证方必须同时核验 CPU TEE、每张 GPU 的固件度量/模式/证书吊销状态，以及 Guest 引导链，全部通过后才能释放密钥。
+
+![2.3.1 双独立远程证明与硬件信任链（控制面）](/images/rtx-pro-6000d-multi-gpu-confidential-computing/03a-nvidia-cc-attestation.svg)
+
+#### 2.3.2 显存保护边界与硬件防火墙（CPR）
+
+官方文档明确指出，**GPU 显存内部依靠硬件访问控制（CPR 与 BAR0/BAR1/BAR2 防火墙）保护明文数据，而非显存加密**；同时在 `CC-On` 模式下禁用 JTAG 与性能计数器，并假设**整卡独占分配给单个 CVM**（**不支持 MIG、MPS 与 GPUDirect RDMA**；侵入式封装物理探针与故障注入亦不在 GPU 威胁模型范围内）。所有外部 Host 越权读写与传统 PCIe P2P 直写都会在防火墙侧被硬件拦断，数据只能经加解密气闸（CE / IDE）进出片内明文显存。
+
+![2.3.2 GPU 硅片内显存边界与硬件防火墙（CPR 剖面）](/images/rtx-pro-6000d-multi-gpu-confidential-computing/03b-nvidia-cc-cpr-firewall.svg)
+
+#### 2.3.3 PCIe 跨界传输的两代演进（Bounce Buffer vs. TEE-I/O）
+
+* **Gen 1 · Bounce Buffer 路径（Hopper / 通用）**：CVM 驱动使用 **AES-GCM-256** 加密数据写入非加密共享内存（SWIOTLB），再由 GPU **Copy Engine（CE）** 线速解密（配合滚动计数器防重放）写入 CPR；这是 PCIe 往返高频拷贝与延迟损耗的底层原因。
+* **Gen 2 · TEE-I/O 路径（Blackwell）**：搭配支持 **PCIe TDISP + IDE** 的新一代 CPU 与固件，实现链路层硬件在线加密（Inline Encryption）直访，彻底旁路 SWIOTLB 并消除软件 Bounce Buffer 拷贝开销。
+
+![2.3.3 PCIe 跨界传输两代演进：Bounce Buffer vs. TEE-I/O](/images/rtx-pro-6000d-multi-gpu-confidential-computing/03c-nvidia-cc-pcie-evolution.svg)
+
+#### 2.3.4 硬件拓扑可行域：单卡 SPT vs. HGX 整机多卡
+
+把上述防火墙与总线约束落到物理板卡形态上，NVIDIA 官方仅给出**三种可行硬件拓扑**——散卡 PCIe 形态被锁死在单卡孤岛（SPT），多卡满血并行强依赖 HGX NVSwitch 整机底板：
+
+![2.3.4 NVIDIA 官方机密计算三种硬件拓扑可行域（从单卡到整机）](/images/rtx-pro-6000d-multi-gpu-confidential-computing/03d-nvidia-cc-hardware-topologies.svg)
 
 **官方威胁与防护边界一览**（截取自 [NVIDIA Official Docs — Trust and Threat Model](https://docs.nvidia.com/confidential-computing/virtual-machines/dev/threat-model)）：
 

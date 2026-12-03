@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470">
+  <defs>
+    <marker id="ev-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+    </marker>
+    <marker id="ev-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="ev-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <pattern id="bus-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#E2E8F0" stroke-width="2" />
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10.5px; font-weight: 500; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="960" height="470" fill="#F8FAFC" rx="12" />
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">2.3.3 PCIe 跨界传输两代演进：Bounce Buffer vs. TEE-I/O</text>
+  <rect x="692" y="16" width="244" height="24" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" />
+  <text x="814" y="32" text-anchor="middle" class="tag" fill="#1E40AF">数据面 · 折返拷贝 vs. 硬件直线加密</text>
+
+  <!-- Three Aligned Column Backdrops -->
+  <!-- Col 1: CPU TEE -->
+  <rect x="24" y="56" width="268" height="394" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6" />
+  <text x="158" y="76" text-anchor="middle" class="tag" fill="#065F46">CPU TEE（CVM 加密内存）</text>
+
+  <!-- Col 2: Untrusted Host & PCIe Bus -->
+  <rect x="306" y="56" width="348" height="394" rx="12" fill="url(#bus-hatch)" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6,4" />
+  <rect x="372" y="62" width="216" height="22" rx="6" fill="#334155" />
+  <text x="480" y="77" text-anchor="middle" class="tag" fill="#FFFFFF">不可信 Host RAM &amp; PCIe 总线</text>
+
+  <!-- Col 3: GPU TEE -->
+  <rect x="668" y="56" width="268" height="394" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6" />
+  <text x="802" y="76" text-anchor="middle" class="tag" fill="#065F46">GPU TEE（片内 CPR 边界）</text>
+
+  <!-- ================= TOP LANE: GEN 1 BOUNCE BUFFER ================= -->
+  <rect x="36" y="92" width="252" height="22" rx="11" fill="#FEF3C7" stroke="#D97706" />
+  <text x="162" y="107" text-anchor="middle" class="tag" fill="#92400E">Gen 1 · Bounce Buffer（Hopper / 通用）</text>
+
+  <!-- Step 1: CVM Plaintext -->
+  <rect x="40" y="132" width="96" height="48" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.6" />
+  <circle cx="52" cy="144" r="8" fill="#059669" /><text x="52" y="148" text-anchor="middle" class="xs" fill="#FFF">1</text>
+  <text x="92" y="153" text-anchor="middle" class="tag" fill="#065F46">明文张量</text>
+  <text x="88" y="170" text-anchor="middle" class="xs" fill="#64748B">CVM 内存</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="138" y1="156" x2="154" y2="156" stroke="#D97706" stroke-width="2.2" marker-end="url(#ev-amber)" />
+
+  <!-- Step 2: Driver SW AES-GCM -->
+  <rect x="160" y="132" width="120" height="48" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+  <circle cx="172" cy="144" r="8" fill="#D97706" /><text x="172" y="148" text-anchor="middle" class="xs" fill="#FFF">2</text>
+  <text x="226" y="153" text-anchor="middle" class="tag" fill="#92400E">驱动软件加密</text>
+  <text x="220" y="170" text-anchor="middle" class="mono" fill="#B45309">AES-GCM-256</text>
+
+  <!-- Detour Arrow DOWN into SWIOTLB Pit -->
+  <path d="M 282,156 L 314,156 L 314,204 L 336,204" fill="none" stroke="#D97706" stroke-width="2.6" marker-end="url(#ev-amber)" />
+
+  <!-- Step 3: SWIOTLB Pit (physically dipped lower to visualize detour!) -->
+  <rect x="342" y="176" width="174" height="58" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" />
+  <circle cx="356" cy="190" r="8" fill="#DC2626" /><text x="356" y="194" text-anchor="middle" class="xs" fill="#FFF">3</text>
+  <text x="434" y="196" text-anchor="middle" class="h2" fill="#991B1B">SWIOTLB 共享内存</text>
+  <text x="429" y="214" text-anchor="middle" class="xs" fill="#B91C1C">非加密 RAM 中转（密文额外拷贝）</text>
+  <text x="429" y="228" text-anchor="middle" class="mono" fill="#DC2626">Bounce Buffer 折返开销</text>
+
+  <!-- Arrow UP from SWIOTLB across PCIe to CE -->
+  <path d="M 518,204 L 584,204 L 584,156 L 676,156" fill="none" stroke="#D97706" stroke-width="2.6" marker-end="url(#ev-amber)" />
+  <rect x="526" y="122" width="116" height="22" rx="11" fill="#FFFBEB" stroke="#F59E0B" />
+  <text x="584" y="137" text-anchor="middle" class="xs" fill="#92400E">PCIe 密文 DMA</text>
+
+  <!-- Step 4: GPU Copy Engine -->
+  <rect x="682" y="132" width="120" height="48" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" />
+  <circle cx="694" cy="144" r="8" fill="#2563EB" /><text x="694" y="148" text-anchor="middle" class="xs" fill="#FFF">4</text>
+  <text x="748" y="153" text-anchor="middle" class="tag" fill="#1E3A8A">Copy Engine</text>
+  <text x="742" y="170" text-anchor="middle" class="xs" fill="#1D4ED8">线速解密 · IV 计数</text>
+
+  <!-- Arrow 4 -> CPR -->
+  <line x1="804" y1="156" x2="824" y2="156" stroke="#059669" stroke-width="2.4" marker-end="url(#ev-green)" />
+
+  <!-- Destination: CPR -->
+  <rect x="830" y="132" width="92" height="48" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" />
+  <text x="876" y="153" text-anchor="middle" class="h2" fill="#065F46">CPR 显存</text>
+  <text x="876" y="170" text-anchor="middle" class="xs" fill="#047857">明文就绪</text>
+
+  <!-- Gen 1 Verdict Strip -->
+  <rect x="682" y="198" width="240" height="36" rx="8" fill="#FEF2F2" stroke="#FCA5A5" />
+  <text x="802" y="213" text-anchor="middle" class="tag" fill="#991B1B">损耗来源：2× 拷贝 + CPU 软件加密</text>
+  <text x="802" y="228" text-anchor="middle" class="xs" fill="#B91C1C">多卡高频 AllReduce 时延迟雪崩</text>
+
+  <!-- Horizontal Divider -->
+  <line x1="36" y1="256" x2="924" y2="256" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="4,4" />
+
+  <!-- ================= BOTTOM LANE: GEN 2 TEE-I/O ================= -->
+  <rect x="36" y="272" width="252" height="22" rx="11" fill="#DBEAFE" stroke="#2563EB" />
+  <text x="162" y="287" text-anchor="middle" class="tag" fill="#1E40AF">Gen 2 · TEE-I/O（Blackwell + TDISP/IDE）</text>
+
+  <!-- CVM Plaintext -->
+  <rect x="40" y="316" width="110" height="52" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" />
+  <text x="95" y="339" text-anchor="middle" class="tag" fill="#065F46">明文张量</text>
+  <text x="95" y="356" text-anchor="middle" class="xs" fill="#64748B">直接 DMA 映射</text>
+
+  <!-- Straight Arrow to RC IDE Ring -->
+  <line x1="152" y1="342" x2="176" y2="342" stroke="#059669" stroke-width="3" marker-end="url(#ev-green)" />
+
+  <!-- CPU Root Complex TDISP / IDE Hexagon -->
+  <polygon points="232,312 282,326 282,358 232,372 182,358 182,326" fill="#2563EB" stroke="#1E40AF" stroke-width="2" />
+  <text x="232" y="339" text-anchor="middle" class="mono" fill="#FFFFFF">TDISP/IDE</text>
+  <text x="232" y="355" text-anchor="middle" class="xs" fill="#DBEAFE">硬件在线加密</text>
+
+  <!-- RAZOR-STRAIGHT Inline Encrypted Pipe across PCIe (Zero Detour!) -->
+  <line x1="284" y1="342" x2="674" y2="342" stroke="#2563EB" stroke-width="6" />
+  <line x1="284" y1="342" x2="674" y2="342" stroke="#60A5FA" stroke-width="2" stroke-dasharray="10,6" />
+  <polygon points="670,334 684,342 670,350" fill="#2563EB" />
+
+  <!-- Pipe Badge -->
+  <rect x="372" y="312" width="216" height="24" rx="12" fill="#1E3A8A" />
+  <text x="480" y="328" text-anchor="middle" class="tag" fill="#FFFFFF">PCIe 链路层直连加密（Zero Bounce）</text>
+
+  <!-- Crossed-out Ghost SWIOTLB underneath to show bypass -->
+  <rect x="392" y="378" width="176" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4,4" />
+  <text x="480" y="397" text-anchor="middle" class="xs" fill="#94A3B8">SWIOTLB 共享中转区</text>
+  <text x="480" y="413" text-anchor="middle" class="mono" fill="#64748B">完全旁路 · 零额外拷贝</text>
+  <line x1="406" y1="384" x2="554" y2="416" stroke="#94A3B8" stroke-width="1.8" />
+
+  <!-- GPU IDE Hardware Decrypt Hexagon -->
+  <polygon points="736,312 786,326 786,358 736,372 686,358 686,326" fill="#059669" stroke="#065F46" stroke-width="2" />
+  <text x="736" y="339" text-anchor="middle" class="mono" fill="#FFFFFF">GPU IDE</text>
+  <text x="736" y="355" text-anchor="middle" class="xs" fill="#D1FAE5">硬件在线解密</text>
+
+  <!-- Straight Arrow to CPR -->
+  <line x1="788" y1="342" x2="824" y2="342" stroke="#059669" stroke-width="3" marker-end="url(#ev-green)" />
+
+  <!-- Destination: CPR -->
+  <rect x="830" y="316" width="92" height="52" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" />
+  <text x="876" y="339" text-anchor="middle" class="h2" fill="#065F46">CPR 显存</text>
+  <text x="876" y="356" text-anchor="middle" class="xs" fill="#047857">明文直达</text>
+
+  <!-- Gen 2 Verdict Strip -->
+  <rect x="682" y="388" width="240" height="36" rx="8" fill="#ECFDF5" stroke="#34D399" />
+  <text x="802" y="403" text-anchor="middle" class="tag" fill="#065F46">收益：消除 Bounce Buffer 往返</text>
+  <text x="802" y="418" text-anchor="middle" class="xs" fill="#047857">需新一代支持 TDISP/IDE 的 CPU + Blackwell</text>
+</svg>

@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 415" width="960" height="415">
+  <defs>
+    <marker id="tp-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="tp-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10px; font-weight: 500; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-weight: 600; }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="960" height="415" fill="#F8FAFC" rx="12" />
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">2.3.4 NVIDIA 官方机密计算三种硬件拓扑可行域（从单卡到整机）</text>
+  <rect x="698" y="16" width="238" height="24" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" />
+  <text x="817" y="32" text-anchor="middle" class="tag" fill="#991B1B">PCIe 散卡无多卡模式 · 仅落入图 1</text>
+
+  <!-- ==================== CARD 1: SPT (Single-GPU CC) ==================== -->
+  <g transform="translate(24, 56)">
+    <rect x="0" y="0" width="292" height="338" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" />
+    <rect x="0" y="0" width="292" height="44" rx="10" fill="#FFFBEB" />
+    <text x="146" y="20" text-anchor="middle" class="h2" fill="#92400E">1. Single-GPU CC（SPT）</text>
+    <text x="146" y="36" text-anchor="middle" class="mono" fill="#B45309">RTX PRO 6000 / Hopper PCIe</text>
+
+    <!-- CVM -->
+    <rect x="82" y="58" width="128" height="32" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+    <text x="146" y="78" text-anchor="middle" class="tag" fill="#065F46">1× CPU TEE (CVM)</text>
+
+    <!-- Single encrypted PCIe link to GPU 0 -->
+    <path d="M 146,90 L 146,112 L 74,112 L 74,140" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#tp-blue)" />
+    <rect x="20" y="101" width="96" height="18" rx="9" fill="#EFF6FF" stroke="#93C5FD" />
+    <text x="68" y="113" text-anchor="middle" class="xs" fill="#1D4ED8">加密 PCIe</text>
+
+    <!-- GPU 0 Active -->
+    <rect x="26" y="146" width="96" height="84" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2.2" />
+    <text x="74" y="178" text-anchor="middle" class="h2" fill="#065F46">GPU 0</text>
+    <text x="74" y="196" text-anchor="middle" class="mono" fill="#047857">CC-On</text>
+    <text x="74" y="214" text-anchor="middle" class="xs" fill="#059669">单卡独占</text>
+
+    <!-- Broken Wall between GPU 0 and other GPUs -->
+    <line x1="146" y1="142" x2="146" y2="236" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5,4" />
+    <circle cx="146" cy="188" r="13" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" />
+    <path d="M140,182 L152,194 M152,182 L140,194" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" />
+
+    <!-- Disconnected GPU 1..7 -->
+    <rect x="170" y="146" width="96" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="4,3" />
+    <text x="218" y="176" text-anchor="middle" class="h2" fill="#94A3B8">GPU 1..7</text>
+    <text x="218" y="196" text-anchor="middle" class="xs" fill="#DC2626">无卡间 P2P</text>
+    <text x="218" y="214" text-anchor="middle" class="xs" fill="#64748B">无法拼入同一 CVM</text>
+
+    <!-- Verdict Pill -->
+    <rect x="14" y="256" width="264" height="68" rx="8" fill="#FEF2F2" stroke="#FCA5A5" />
+    <text x="146" y="276" text-anchor="middle" class="tag" fill="#991B1B">硬件可行域：锁死 1 CVM = 1 GPU</text>
+    <text x="146" y="295" text-anchor="middle" class="xs" fill="#7F1D1D">仅够部署 ≤32B 单卡模型</text>
+    <text x="146" y="313" text-anchor="middle" class="xs" fill="#DC2626">6000D 8 卡 TP=8 无法进入此模式</text>
+  </g>
+
+  <!-- ==================== CARD 2: HOPPER PPCIe ==================== -->
+  <g transform="translate(334, 56)">
+    <rect x="0" y="0" width="292" height="338" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
+    <rect x="0" y="0" width="292" height="44" rx="10" fill="#EFF6FF" />
+    <text x="146" y="20" text-anchor="middle" class="h2" fill="#1E3A8A">2. Hopper PPCIe（多卡整机）</text>
+    <text x="146" y="36" text-anchor="middle" class="mono" fill="#1D4ED8">HGX H100 / H200 SXM5</text>
+
+    <!-- CVM -->
+    <rect x="82" y="58" width="128" height="32" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+    <text x="146" y="78" text-anchor="middle" class="tag" fill="#065F46">1× CPU TEE (CVM)</text>
+
+    <!-- Encrypted PCIe down into HGX Baseboard -->
+    <line x1="146" y1="90" x2="146" y2="114" stroke="#2563EB" stroke-width="2.6" marker-end="url(#tp-blue)" />
+    <text x="158" y="107" class="xs" fill="#1D4ED8">加密 PCIe</text>
+
+    <!-- Sealed HGX Baseboard Chassis -->
+    <rect x="16" y="120" width="260" height="126" rx="10" fill="#F8FAFC" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,3" />
+    <text x="146" y="136" text-anchor="middle" class="mono" fill="#1E40AF">HGX 密闭底板（8 GPU + 4 NVSwitch 整机锁定）</text>
+
+    <!-- Top row 4 GPUs -->
+    <g fill="#ECFDF5" stroke="#059669" stroke-width="1.4">
+      <rect x="30" y="144" width="44" height="22" rx="4" /><rect x="92" y="144" width="44" height="22" rx="4" />
+      <rect x="154" y="144" width="44" height="22" rx="4" /><rect x="216" y="144" width="44" height="22" rx="4" />
+    </g>
+    <g text-anchor="middle" class="mono" fill="#065F46">
+      <text x="52" y="159">G0</text><text x="114" y="159">G1</text><text x="176" y="159">G2</text><text x="238" y="159">G3</text>
+    </g>
+
+    <!-- Amber Plaintext NVLink Mesh Lines -->
+    <g stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3,2">
+      <line x1="52" y1="166" x2="66" y2="184" /><line x1="114" y1="166" x2="118" y2="184" />
+      <line x1="176" y1="166" x2="172" y2="184" /><line x1="238" y1="166" x2="224" y2="184" />
+      <line x1="52" y1="166" x2="118" y2="184" /><line x1="238" y1="166" x2="172" y2="184" />
+      <line x1="52" y1="218" x2="66" y2="200" /><line x1="114" y1="218" x2="118" y2="200" />
+      <line x1="176" y1="218" x2="172" y2="200" /><line x1="238" y1="218" x2="224" y2="200" />
+      <line x1="114" y1="218" x2="172" y2="200" /><line x1="176" y1="218" x2="118" y2="200" />
+    </g>
+
+    <!-- 4 NVSwitch Diamonds -->
+    <g fill="#FEF3C7" stroke="#D97706" stroke-width="1.5">
+      <polygon points="66,180 80,192 66,204 52,192" />
+      <polygon points="118,180 132,192 118,204 104,192" />
+      <polygon points="172,180 186,192 172,204 158,192" />
+      <polygon points="224,180 238,192 224,204 210,192" />
+    </g>
+    <g text-anchor="middle" class="xs" fill="#92400E">
+      <text x="66" y="195">SW</text><text x="118" y="195">SW</text><text x="172" y="195">SW</text><text x="224" y="195">SW</text>
+    </g>
+
+    <!-- Bottom row 4 GPUs -->
+    <g fill="#ECFDF5" stroke="#059669" stroke-width="1.4">
+      <rect x="30" y="218" width="44" height="22" rx="4" /><rect x="92" y="218" width="44" height="22" rx="4" />
+      <rect x="154" y="218" width="44" height="22" rx="4" /><rect x="216" y="218" width="44" height="22" rx="4" />
+    </g>
+    <g text-anchor="middle" class="mono" fill="#065F46">
+      <text x="52" y="233">G4</text><text x="114" y="233">G5</text><text x="176" y="233">G6</text><text x="238" y="233">G7</text>
+    </g>
+
+    <!-- Verdict Pill -->
+    <rect x="14" y="256" width="264" height="68" rx="8" fill="#EFF6FF" stroke="#93C5FD" />
+    <text x="146" y="276" text-anchor="middle" class="tag" fill="#1E3A8A">硬件可行域：8 卡满血 TP=8</text>
+    <text x="146" y="295" text-anchor="middle" class="xs" fill="#B45309">机内 NVLink 为明文（依赖底板物理边界）</text>
+    <text x="146" y="313" text-anchor="middle" class="xs" fill="#1D4ED8">必须整机直通 · 散卡 PCIe 无法复用</text>
+  </g>
+
+  <!-- ==================== CARD 3: BLACKWELL MULTI-GPU CC ==================== -->
+  <g transform="translate(644, 56)">
+    <rect x="0" y="0" width="292" height="338" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" />
+    <rect x="0" y="0" width="292" height="44" rx="10" fill="#ECFDF5" />
+    <text x="146" y="20" text-anchor="middle" class="h2" fill="#065F46">3. Blackwell Multi-GPU CC</text>
+    <text x="146" y="36" text-anchor="middle" class="mono" fill="#047857">HGX B200 / B300 整机</text>
+
+    <!-- CVM -->
+    <rect x="82" y="58" width="128" height="32" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+    <text x="146" y="78" text-anchor="middle" class="tag" fill="#065F46">1× CPU TEE (CVM)</text>
+
+    <!-- TEE-I/O Inline Encrypted PCIe -->
+    <line x1="146" y1="90" x2="146" y2="114" stroke="#059669" stroke-width="3" marker-end="url(#tp-green)" />
+    <text x="158" y="107" class="xs" fill="#047857">TEE-I/O 直连</text>
+
+    <!-- Blackwell Encrypted Chassis -->
+    <rect x="16" y="120" width="260" height="126" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="2.2" />
+    <text x="146" y="136" text-anchor="middle" class="mono" fill="#065F46">全链路在线加密网格（原生 Inline NVLink）</text>
+
+    <!-- Top row 4 GPUs -->
+    <g fill="#059669" stroke="#065F46" stroke-width="1.2">
+      <rect x="30" y="144" width="44" height="22" rx="4" /><rect x="92" y="144" width="44" height="22" rx="4" />
+      <rect x="154" y="144" width="44" height="22" rx="4" /><rect x="216" y="144" width="44" height="22" rx="4" />
+    </g>
+    <g text-anchor="middle" class="mono" fill="#FFFFFF">
+      <text x="52" y="159">B0</text><text x="114" y="159">B1</text><text x="176" y="159">B2</text><text x="238" y="159">B3</text>
+    </g>
+
+    <!-- Emerald Solid Encrypted NVLink Mesh Lines -->
+    <g stroke="#059669" stroke-width="1.8">
+      <line x1="52" y1="166" x2="66" y2="184" /><line x1="114" y1="166" x2="118" y2="184" />
+      <line x1="176" y1="166" x2="172" y2="184" /><line x1="238" y1="166" x2="224" y2="184" />
+      <line x1="52" y1="166" x2="118" y2="184" /><line x1="238" y1="166" x2="172" y2="184" />
+      <line x1="52" y1="218" x2="66" y2="200" /><line x1="114" y1="218" x2="118" y2="200" />
+      <line x1="176" y1="218" x2="172" y2="200" /><line x1="238" y1="218" x2="224" y2="200" />
+      <line x1="114" y1="218" x2="172" y2="200" /><line x1="176" y1="218" x2="118" y2="200" />
+    </g>
+
+    <!-- 4 NVSwitch Diamonds (Encrypted Emerald) -->
+    <g fill="#D1FAE5" stroke="#059669" stroke-width="1.6">
+      <polygon points="66,180 80,192 66,204 52,192" />
+      <polygon points="118,180 132,192 118,204 104,192" />
+      <polygon points="172,180 186,192 172,204 158,192" />
+      <polygon points="224,180 238,192 224,204 210,192" />
+    </g>
+    <g text-anchor="middle" class="xs" fill="#065F46">
+      <text x="66" y="195">SW</text><text x="118" y="195">SW</text><text x="172" y="195">SW</text><text x="224" y="195">SW</text>
+    </g>
+
+    <!-- Bottom row 4 GPUs -->
+    <g fill="#059669" stroke="#065F46" stroke-width="1.2">
+      <rect x="30" y="218" width="44" height="22" rx="4" /><rect x="92" y="218" width="44" height="22" rx="4" />
+      <rect x="154" y="218" width="44" height="22" rx="4" /><rect x="216" y="218" width="44" height="22" rx="4" />
+    </g>
+    <g text-anchor="middle" class="mono" fill="#FFFFFF">
+      <text x="52" y="233">B4</text><text x="114" y="233">B5</text><text x="176" y="233">B6</text><text x="238" y="233">B7</text>
+    </g>
+
+    <!-- Verdict Pill -->
+    <rect x="14" y="256" width="264" height="68" rx="8" fill="#ECFDF5" stroke="#34D399" />
+    <text x="146" y="276" text-anchor="middle" class="tag" fill="#065F46">硬件可行域：8 卡满血 + 最高安全</text>
+    <text x="146" y="295" text-anchor="middle" class="xs" fill="#047857">PCIe (TEE-I/O) 与 NVLink 均原生硬件加密</text>
+    <text x="146" y="313" text-anchor="middle" class="xs" fill="#065F46">取代 legacy PPCIe · 整机采购门槛最高</text>
+  </g>
+</svg>

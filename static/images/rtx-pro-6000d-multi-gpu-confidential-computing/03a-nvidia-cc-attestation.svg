@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <defs>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+    <pattern id="untrusted-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#FECACA" stroke-width="2" />
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10.5px; font-weight: 500; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="960" height="440" fill="#F8FAFC" rx="12" />
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">2.3.1 双独立远程证明与硬件信任链（控制面）</text>
+  <rect x="698" y="16" width="238" height="24" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2" />
+  <text x="817" y="32" text-anchor="middle" class="tag" fill="#5B21B6">CPU 证明 ⊥ GPU 证明 · 双检通过放钥</text>
+
+  <!-- Top Center: Tenant Verifier & KMS -->
+  <g transform="translate(335, 56)">
+    <rect x="0" y="0" width="290" height="66" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.8" />
+    <!-- Shield Hexagon -->
+    <polygon points="34,15 52,23 52,41 34,51 16,41 16,23" fill="#1E293B" stroke="#F59E0B" stroke-width="2" />
+    <path d="M27,33 L32,38 L42,27" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="68" y="29" class="h2" fill="#F8FAFC">租户验证方 &amp; KMS 密钥中心</text>
+    <text x="68" y="49" class="xs" fill="#94A3B8">仅在双路硬件签名全通过后释放密钥</text>
+  </g>
+
+  <!-- Center AND Gate (Dual Attestation Gate) -->
+  <g transform="translate(422, 152)">
+    <polygon points="14,0 102,0 116,14 116,38 102,52 14,52 0,38 0,14" fill="#ECFDF5" stroke="#059669" stroke-width="2.4" />
+    <text x="58" y="23" text-anchor="middle" class="mono" fill="#065F46">AND 双重验签</text>
+    <text x="58" y="40" text-anchor="middle" class="xs" fill="#047857">双证缺一不可</text>
+  </g>
+
+  <!-- Arrow: AND Gate -> Verifier -->
+  <line x1="480" y1="152" x2="480" y2="128" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)" />
+
+  <!-- Branch 1: CPU Quote -> AND Gate -->
+  <path d="M 215,246 L 215,178 L 417,178" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)" />
+  <rect x="228" y="150" width="176" height="22" rx="11" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2" />
+  <text x="316" y="165" text-anchor="middle" class="tag" fill="#065F46">① CPU Quote + Guest 引导链</text>
+
+  <!-- Branch 2: GPU Quote -> AND Gate -->
+  <path d="M 745,246 L 745,178 L 543,178" fill="none" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arr-purple)" />
+  <rect x="556" y="150" width="176" height="22" rx="11" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.2" />
+  <text x="644" y="165" text-anchor="middle" class="tag" fill="#5B21B6">② GPU Quote + RIM / OCSP</text>
+
+  <!-- Key Release Path (KMS -> CPU TEE) -->
+  <path d="M 335,89 L 118,89 L 118,242" fill="none" stroke="#D97706" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr-amber)" />
+  <rect x="44" y="114" width="150" height="40" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4" />
+  <!-- Key Icon -->
+  <circle cx="62" cy="134" r="6" fill="none" stroke="#D97706" stroke-width="2" />
+  <path d="M68,134 L82,134 M76,134 L76,139 M80,134 L80,139" stroke="#D97706" stroke-width="2" stroke-linecap="round" />
+  <text x="90" y="131" class="tag" fill="#92400E">③ 释放业务密钥</text>
+  <text x="90" y="146" class="xs" fill="#B45309">模型权重 / 会话密钥</text>
+
+  <!-- Left Silicon Die: CPU TEE -->
+  <g transform="translate(52, 248)">
+    <!-- Subtle IC pins top/bottom -->
+    <g fill="#6EE7B7">
+      <rect x="30" y="-6" width="8" height="6" rx="1" /><rect x="60" y="-6" width="8" height="6" rx="1" />
+      <rect x="90" y="-6" width="8" height="6" rx="1" /><rect x="120" y="-6" width="8" height="6" rx="1" />
+      <rect x="200" y="-6" width="8" height="6" rx="1" /><rect x="230" y="-6" width="8" height="6" rx="1" />
+      <rect x="260" y="-6" width="8" height="6" rx="1" />
+      <rect x="30" y="106" width="8" height="6" rx="1" /><rect x="70" y="106" width="8" height="6" rx="1" />
+      <rect x="110" y="106" width="8" height="6" rx="1" /><rect x="150" y="106" width="8" height="6" rx="1" />
+      <rect x="190" y="106" width="8" height="6" rx="1" /><rect x="230" y="106" width="8" height="6" rx="1" />
+    </g>
+    <rect x="0" y="0" width="296" height="106" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2.4" />
+    <rect x="14" y="12" width="150" height="22" rx="6" fill="#059669" />
+    <text x="89" y="27" text-anchor="middle" class="tag" fill="#FFFFFF">CPU TEE (TDX / SEV-SNP)</text>
+    <rect x="172" y="12" width="110" height="22" rx="6" fill="#FFFFFF" stroke="#10B981" />
+    <text x="227" y="27" text-anchor="middle" class="mono" fill="#047857">TME-MT 加密内存</text>
+
+    <rect x="14" y="46" width="128" height="46" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4" />
+    <text x="78" y="66" text-anchor="middle" class="h2" fill="#065F46">CVM 推理负载</text>
+    <text x="78" y="83" text-anchor="middle" class="xs" fill="#047857">接收密钥并启动计算</text>
+
+    <rect x="154" y="46" width="128" height="46" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.4" />
+    <text x="218" y="66" text-anchor="middle" class="h2" fill="#5B21B6">CC 驱动</text>
+    <text x="218" y="83" text-anchor="middle" class="mono" fill="#6D28D9">SPDM 客户端</text>
+  </g>
+
+  <!-- SPDM Tunnel between CPU TEE and GPU Silicon -->
+  <line x1="354" y1="316" x2="574" y2="316" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="5,3" marker-start="url(#arr-purple)" marker-end="url(#arr-purple)" />
+  <rect x="382" y="286" width="164" height="24" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3" />
+  <text x="464" y="302" text-anchor="middle" class="mono" fill="#5B21B6">SPDM 安全建链</text>
+  <text x="464" y="334" text-anchor="middle" class="xs" fill="#64748B">双向认证 · Nonce 防重放</text>
+
+  <!-- Right Silicon Die: GPU Silicon -->
+  <g transform="translate(580, 248)">
+    <!-- Subtle IC pins -->
+    <g fill="#C4B5FD">
+      <rect x="30" y="-6" width="8" height="6" rx="1" /><rect x="65" y="-6" width="8" height="6" rx="1" />
+      <rect x="100" y="-6" width="8" height="6" rx="1" /><rect x="195" y="-6" width="8" height="6" rx="1" />
+      <rect x="230" y="-6" width="8" height="6" rx="1" /><rect x="265" y="-6" width="8" height="6" rx="1" />
+      <rect x="30" y="106" width="8" height="6" rx="1" /><rect x="80" y="106" width="8" height="6" rx="1" />
+      <rect x="130" y="106" width="8" height="6" rx="1" /><rect x="180" y="106" width="8" height="6" rx="1" />
+      <rect x="230" y="106" width="8" height="6" rx="1" /><rect x="280" y="106" width="8" height="6" rx="1" />
+    </g>
+    <rect x="0" y="0" width="328" height="106" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.4" />
+    <rect x="14" y="12" width="154" height="22" rx="6" fill="#7C3AED" />
+    <text x="91" y="27" text-anchor="middle" class="tag" fill="#FFFFFF">NVIDIA GPU 硅片</text>
+    <rect x="176" y="12" width="138" height="22" rx="6" fill="#FFFFFF" stroke="#8B5CF6" />
+    <text x="245" y="27" text-anchor="middle" class="mono" fill="#5B21B6">CC-On 硬件模式</text>
+
+    <!-- Embedded RoT Hexagon -->
+    <polygon points="56,44 92,56 92,84 56,96 20,84 20,56" fill="#4C1D95" stroke="#A78BFA" stroke-width="1.8" />
+    <text x="56" y="68" text-anchor="middle" class="mono" fill="#FFFFFF">RoT</text>
+    <text x="56" y="82" text-anchor="middle" class="xs" fill="#DDD6FE">硬件信任根</text>
+
+    <!-- Link RoT -> GSP/SEC2 -->
+    <line x1="94" y1="70" x2="118" y2="70" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr-purple)" />
+
+    <!-- GSP / SEC2 Security Core -->
+    <rect x="122" y="45" width="192" height="50" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" />
+    <text x="218" y="64" text-anchor="middle" class="h2" fill="#4C1D95">GSP / SEC2 安全微控制器</text>
+    <text x="218" y="82" text-anchor="middle" class="xs" fill="#6D28D9">安全启动 · 固件度量 · 密钥 · 复位清零</text>
+  </g>
+
+  <!-- TCB Boundary Red Dashed Line -->
+  <line x1="24" y1="374" x2="936" y2="374" stroke="#DC2626" stroke-width="2" stroke-dasharray="8,5" />
+  <rect x="412" y="364" width="136" height="20" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" />
+  <text x="480" y="378" text-anchor="middle" class="mono" fill="#991B1B">TCB 硬件信任边界</text>
+
+  <!-- Bottom Untrusted Host Strip -->
+  <rect x="24" y="388" width="912" height="36" rx="8" fill="url(#untrusted-hatch)" stroke="#FCA5A5" stroke-width="1.5" />
+  <rect x="260" y="394" width="440" height="24" rx="6" fill="#FEF2F2" />
+  <text x="480" y="410" text-anchor="middle" class="tag" fill="#991B1B">Untrusted Host OS / Hypervisor（位于 TCB 之外 · 无法伪造 Quote 或窥探密钥）</text>
+</svg>
