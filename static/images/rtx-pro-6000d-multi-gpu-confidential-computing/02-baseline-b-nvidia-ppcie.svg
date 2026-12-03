@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580">
+  <defs>
+    <marker id="d2-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10px; font-weight: 600; }
+  </style>
+
+  <rect width="960" height="580" fill="#F8FAFC" rx="10" />
+  <text x="24" y="32" class="title">基线 B：TEE 满血方案（HGX 8 卡整机直通 · PPCIe / 多卡 CC）</text>
+  <rect x="686" y="14" width="250" height="24" rx="12" fill="#ECFDF5" stroke="#059669" />
+  <text x="811" y="30" text-anchor="middle" class="tag" fill="#065F46">🔒 全链路安全 + ⚡ 96% 性能 · 极高成本</text>
+
+  
+  <rect x="110" y="52" width="140" height="32" rx="16" fill="#0F172A" />
+  <text x="180" y="72" text-anchor="middle" class="tag" fill="#FFFFFF">Client</text>
+  <line x1="180" y1="84" x2="180" y2="132" stroke="#059669" stroke-width="3.5" marker-end="url(#d2-green)" />
+  <text x="192" y="102" class="mono" fill="#065F46">RA-TLS</text>
+
+  
+  <g transform="translate(24, 106)">
+    <rect width="912" height="430" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2" stroke-dasharray="7,5" />
+    <g transform="translate(760, -12)">
+      <rect width="136" height="24" rx="12" fill="#334155" />
+      <text x="68" y="16" text-anchor="middle" class="xs" fill="#FFFFFF">Untrusted Host</text>
+    </g>
+
+    
+    <g transform="translate(24, 28)">
+      <rect width="864" height="148" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="3.5" />
+      <rect x="16" y="-12" width="210" height="24" rx="6" fill="#059669" />
+      <text x="121" y="4" text-anchor="middle" class="tag" fill="#FFFFFF">🔒 CPU TEE (整机独占 CVM)</text>
+
+      <g transform="translate(780, 12)">
+        <rect width="68" height="22" rx="11" fill="#D1FAE5" stroke="#10B981" />
+        <path d="M 8 11 C 11 7, 17 7, 20 11 C 17 15, 11 15, 8 11 Z" fill="none" stroke="#047857" stroke-width="1.2" />
+        <line x1="8" y1="16" x2="20" y2="6" stroke="#047857" stroke-width="1.5" />
+        <text x="26" y="15" class="xs" fill="#065F46">隔离</text>
+      </g>
+
+      <rect x="24" y="44" width="816" height="80" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" />
+      <text x="432" y="76" text-anchor="middle" class="h2" fill="#065F46">Keys + vLLM (TP=8) + NVIDIA Driver + 联合远程证明</text>
+      <text x="432" y="100" text-anchor="middle" class="mono" fill="#047857">同时验签 CPU + 8× GPU + 4× NVSwitch 硬件信任根</text>
+    </g>
+
+    
+    <g transform="translate(24, 200)">
+      <rect width="260" height="54" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="1.5" />
+      <text x="130" y="24" text-anchor="middle" class="h2" fill="#065F46">VFIO 整机直通</text>
+      <text x="130" y="42" text-anchor="middle" class="mono" fill="#047857">Host 零控制权</text>
+
+      <rect x="310" y="0" width="554" height="54" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,3" />
+      <text x="587" y="24" text-anchor="middle" class="h2" fill="#065F46">🔒 PCIe 边界全密文穿透 (SPDM)</text>
+      <text x="587" y="42" text-anchor="middle" class="mono" fill="#047857">CPU ↔ GPU 密文穿透（Hopper 放行 / Blackwell 加密 NVLink）</text>
+    </g>
+
+    <line x1="587" y1="176" x2="587" y2="198" stroke="#059669" stroke-width="3.5" marker-end="url(#d2-green)" />
+    <line x1="587" y1="254" x2="587" y2="278" stroke="#059669" stroke-width="3.5" marker-end="url(#d2-green)" />
+
+    
+    <g transform="translate(24, 280)">
+      <rect width="260" height="126" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+      <text x="130" y="48" text-anchor="middle" class="h2" fill="#065F46">TDX / SEV-SNP CPU</text>
+      <text x="130" y="72" text-anchor="middle" class="mono" fill="#047857">Emerald / Granite Rapids</text>
+      <text x="130" y="92" text-anchor="middle" class="mono" fill="#047857">或 EPYC Milan/Genoa/Turin</text>
+
+      <g transform="translate(310, 0)">
+        <rect width="554" height="126" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="3.5" />
+        <rect x="22" y="12" width="510" height="24" rx="5" fill="#2563EB" />
+        <text x="277" y="28" text-anchor="middle" class="tag" fill="#FFFFFF">4× NVSwitch 密闭底板（内部 NVLink 满血直通）</text>
+
+        <g transform="translate(22, 48)">
+          <rect x="0" y="0" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+          <text x="50" y="29" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 0-1</text>
+
+          <rect x="136" y="0" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+          <text x="186" y="29" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 2-3</text>
+
+          <rect x="274" y="0" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+          <text x="324" y="29" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 4-5</text>
+
+          <rect x="410" y="0" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+          <text x="460" y="29" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 6-7</text>
+
+          <line x1="102" y1="24" x2="134" y2="24" stroke="#2563EB" stroke-width="4" />
+          <line x1="238" y1="24" x2="272" y2="24" stroke="#2563EB" stroke-width="4" />
+          <line x1="376" y1="24" x2="408" y2="24" stroke="#2563EB" stroke-width="4" />
+        </g>
+        <text x="277" y="116" text-anchor="middle" class="tag" fill="#065F46">⚡ 满血 NVLink + 🔒 整机锁定（HGX H100/H200 PPCIe · B200/B300 CC）</text>
+      </g>
+    </g>
+  </g>
+</svg>

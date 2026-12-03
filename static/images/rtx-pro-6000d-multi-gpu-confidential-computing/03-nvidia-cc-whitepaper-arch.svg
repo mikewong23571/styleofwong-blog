@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <marker id="wp-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="wp-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+    </marker>
+    <marker id="wp-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="wp-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 12.5px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; }
+    .xs { font-size: 10px; font-weight: 600; }
+  </style>
+
+  <rect width="960" height="540" fill="#F8FAFC" rx="10" />
+  <text x="24" y="32" class="title">NVIDIA 机密计算官方架构全景（白皮书 WP-12554-001）</text>
+  <rect x="668" y="14" width="268" height="24" rx="12" fill="#ECFDF5" stroke="#059669" />
+  <text x="802" y="30" text-anchor="middle" class="tag" fill="#065F46">Hopper &amp; Blackwell · 数据使用中硬件保护</text>
+
+  <!-- Left Panel: CPU TEE (CVM) -->
+  <rect x="24" y="58" width="250" height="352" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2.8" />
+  <rect x="40" y="46" width="184" height="24" rx="6" fill="#059669" />
+  <text x="132" y="62" text-anchor="middle" class="tag" fill="#FFFFFF">🔒 CPU TEE (TDX / SEV-SNP)</text>
+
+  <rect x="40" y="84" width="218" height="68" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" />
+  <text x="149" y="106" text-anchor="middle" class="h2" fill="#065F46">AI 负载与机密数据</text>
+  <text x="149" y="124" text-anchor="middle" class="xs" fill="#047857">模型权重 · Prompt · KV Cache</text>
+  <text x="149" y="140" text-anchor="middle" class="mono" fill="#64748B">MKTME / SEV 加密内存保护</text>
+
+  <rect x="40" y="164" width="218" height="72" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" />
+  <text x="149" y="186" text-anchor="middle" class="h2" fill="#5B21B6">CC 驱动 + 远程证明 SDK</text>
+  <text x="149" y="204" text-anchor="middle" class="xs" fill="#6D28D9">SPDM 建链 · 校验硬件 Quote 签名</text>
+  <text x="149" y="221" text-anchor="middle" class="mono" fill="#64748B">防重放 Nonce · RIM / OCSP</text>
+
+  <rect x="40" y="248" width="218" height="72" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+  <text x="149" y="270" text-anchor="middle" class="h2" fill="#1E3A8A">H2D / D2H 加密边界</text>
+  <text x="149" y="288" text-anchor="middle" class="xs" fill="#1D4ED8">AES-GCM-256 会话加解密</text>
+  <text x="149" y="305" text-anchor="middle" class="xs" fill="#64748B">TEE-I/O 模式由硬件在线加密</text>
+
+  <rect x="40" y="334" width="218" height="60" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="5,3" />
+  <text x="149" y="358" text-anchor="middle" class="h2" fill="#991B1B">Untrusted Host / VMM</text>
+  <text x="149" y="378" text-anchor="middle" class="xs" fill="#B91C1C">宿主机零明文权限 · 总线仅见密文</text>
+
+  <!-- Middle Panel: PCIe Bus Evolution -->
+  <rect x="294" y="58" width="230" height="352" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6,4" />
+  <rect x="316" y="46" width="186" height="24" rx="6" fill="#334155" />
+  <text x="409" y="62" text-anchor="middle" class="tag" fill="#FFFFFF">PCIe 跨界传输（全程密文）</text>
+
+  <!-- Path A: Bounce Buffer -->
+  <rect x="308" y="84" width="202" height="122" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+  <rect x="318" y="94" width="182" height="20" rx="10" fill="#FEF3C7" />
+  <text x="409" y="108" text-anchor="middle" class="xs" fill="#92400E">路径 A：Bounce Buffer（Hopper）</text>
+  <text x="409" y="132" text-anchor="middle" class="xs" fill="#78350F">经 CVM 共享内存（SWIOTLB）中转</text>
+  <text x="409" y="150" text-anchor="middle" class="mono" fill="#B45309">驱动 AES-GCM ↔ CE 解密</text>
+  <text x="409" y="170" text-anchor="middle" class="xs" fill="#92400E">无特殊 CPU PCIe 加密硬件依赖</text>
+  <text x="409" y="192" text-anchor="middle" class="xs" fill="#DC2626">⚠ 存在额外拷贝与延迟开销</text>
+
+  <!-- Path B: TEE-I/O -->
+  <rect x="308" y="220" width="202" height="122" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" />
+  <rect x="318" y="230" width="182" height="20" rx="10" fill="#DBEAFE" />
+  <text x="409" y="244" text-anchor="middle" class="xs" fill="#1E40AF">路径 B：TEE-I/O（Blackwell）</text>
+  <text x="409" y="268" text-anchor="middle" class="mono" fill="#1E3A8A">PCIe TDISP + IDE 协议</text>
+  <text x="409" y="287" text-anchor="middle" class="xs" fill="#1D4ED8">硬件在线加密（Inline）直访</text>
+  <text x="409" y="305" text-anchor="middle" class="xs" fill="#1E40AF">消除软件 Bounce Buffer 拷贝</text>
+  <text x="409" y="328" text-anchor="middle" class="xs" fill="#059669">⚡ 需 TDISP/IDE 兼容 CPU+固件</text>
+
+  <!-- SPDM Control Plane -->
+  <rect x="308" y="356" width="202" height="38" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5" />
+  <text x="409" y="373" text-anchor="middle" class="xs" fill="#5B21B6">🔑 SPDM 认证与会话密钥协商</text>
+  <text x="409" y="387" text-anchor="middle" class="mono" fill="#6D28D9">DMTF 标准 · 固件度量验签</text>
+
+  <!-- Inter-panel Arrows -->
+  <line x1="258" y1="144" x2="306" y2="144" stroke="#D97706" stroke-width="2.5" marker-start="url(#wp-amber)" marker-end="url(#wp-amber)" />
+  <line x1="510" y1="144" x2="558" y2="144" stroke="#D97706" stroke-width="2.5" marker-start="url(#wp-amber)" marker-end="url(#wp-amber)" />
+
+  <line x1="258" y1="282" x2="306" y2="282" stroke="#2563EB" stroke-width="2.8" marker-start="url(#wp-blue)" marker-end="url(#wp-blue)" />
+  <line x1="510" y1="282" x2="558" y2="282" stroke="#2563EB" stroke-width="2.8" marker-start="url(#wp-blue)" marker-end="url(#wp-blue)" />
+
+  <line x1="258" y1="375" x2="306" y2="375" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4,2" marker-start="url(#wp-purple)" marker-end="url(#wp-purple)" />
+  <line x1="510" y1="375" x2="558" y2="375" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4,2" marker-start="url(#wp-purple)" marker-end="url(#wp-purple)" />
+
+  <!-- Right Panel: NVIDIA GPU TEE -->
+  <rect x="544" y="58" width="392" height="352" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2.8" />
+  <rect x="560" y="46" width="236" height="24" rx="6" fill="#059669" />
+  <text x="678" y="62" text-anchor="middle" class="tag" fill="#FFFFFF">🔒 NVIDIA GPU TEE（硅片封装边界）</text>
+
+  <!-- Right Sub-column 1 -->
+  <rect x="560" y="84" width="164" height="106" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+  <text x="642" y="106" text-anchor="middle" class="h2" fill="#1E3A8A">Copy Engine (CE)</text>
+  <text x="642" y="124" text-anchor="middle" class="mono" fill="#1D4ED8">LCE / PCE 加密引擎</text>
+  <text x="642" y="144" text-anchor="middle" class="xs" fill="#334155">硬件 AES-GCM-256</text>
+  <text x="642" y="160" text-anchor="middle" class="xs" fill="#334155">线速解密写入 CPR</text>
+  <text x="642" y="176" text-anchor="middle" class="xs" fill="#64748B">滚动 IV 防重放攻击</text>
+
+  <rect x="560" y="202" width="164" height="106" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8" />
+  <text x="642" y="224" text-anchor="middle" class="h2" fill="#5B21B6">RoT · GSP · SEC2</text>
+  <text x="642" y="242" text-anchor="middle" class="mono" fill="#6D28D9">硬件信任根与安全核</text>
+  <text x="642" y="262" text-anchor="middle" class="xs" fill="#4C1D95">安全启动与固件度量</text>
+  <text x="642" y="278" text-anchor="middle" class="xs" fill="#4C1D95">HMAC 校验加密指令</text>
+  <text x="642" y="294" text-anchor="middle" class="xs" fill="#6D28D9">会话结束显存自动清零</text>
+
+  <rect x="560" y="320" width="164" height="74" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8" />
+  <text x="642" y="342" text-anchor="middle" class="h2" fill="#991B1B">硬件防火墙</text>
+  <text x="642" y="360" text-anchor="middle" class="mono" fill="#B91C1C">BAR0 / BAR1 / BAR2</text>
+  <text x="642" y="378" text-anchor="middle" class="xs" fill="#991B1B">阻断越权读写 · 禁用 JTAG</text>
+
+  <!-- Arrow CE -> CPR -->
+  <line x1="724" y1="142" x2="736" y2="142" stroke="#059669" stroke-width="2.5" marker-end="url(#wp-green)" />
+
+  <!-- Right Sub-column 2 -->
+  <rect x="738" y="84" width="182" height="224" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" />
+  <rect x="738" y="84" width="182" height="28" rx="6" fill="#059669" />
+  <text x="829" y="102" text-anchor="middle" class="tag" fill="#FFFFFF">CPR 受保护计算与显存区</text>
+
+  <rect x="750" y="124" width="158" height="62" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4" />
+  <text x="829" y="148" text-anchor="middle" class="h2" fill="#065F46">SM 计算核阵列</text>
+  <text x="829" y="168" text-anchor="middle" class="xs" fill="#047857">全速明文 Tensor 计算</text>
+
+  <rect x="750" y="198" width="158" height="96" rx="6" fill="#F8FAFC" stroke="#059669" stroke-width="1.4" />
+  <text x="829" y="220" text-anchor="middle" class="h2" fill="#065F46">封装内显存 (HBM)</text>
+  <text x="829" y="240" text-anchor="middle" class="xs" fill="#334155">权重 · 激活值 · KV Cache</text>
+  <text x="829" y="258" text-anchor="middle" class="xs" fill="#047857">明文仅存在于硅片封装内</text>
+  <text x="829" y="276" text-anchor="middle" class="mono" fill="#64748B">外部总线/Host 不可见</text>
+
+  <rect x="738" y="320" width="182" height="74" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" />
+  <text x="829" y="340" text-anchor="middle" class="h2" fill="#1E3A8A">NVLink / NVSwitch</text>
+  <text x="829" y="359" text-anchor="middle" class="xs" fill="#1D4ED8">Hopper PPCIe：整机锁定放行</text>
+  <text x="829" y="377" text-anchor="middle" class="xs" fill="#059669">Blackwell MPT：在线加密</text>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="24" y="428" width="912" height="94" rx="10" fill="#0F172A" />
+  <text x="42" y="451" class="tag" fill="#38BDF8">官方三种部署模式边界（WP-12554-001）—— PCIe 散卡多卡受限的根源</text>
+
+  <rect x="42" y="462" width="282" height="46" rx="6" fill="#1E293B" stroke="#475569" />
+  <text x="183" y="481" text-anchor="middle" class="tag" fill="#FBBF24">1. SPT（单卡直通 CC）</text>
+  <text x="183" y="498" text-anchor="middle" class="xs" fill="#CBD5E1">1 CVM = 1 GPU · PCIe 散卡唯一官方支持</text>
+
+  <rect x="339" y="462" width="282" height="46" rx="6" fill="#1E293B" stroke="#475569" />
+  <text x="480" y="481" text-anchor="middle" class="tag" fill="#60A5FA">2. Hopper PPCIe（HGX H100/H200）</text>
+  <text x="480" y="498" text-anchor="middle" class="xs" fill="#CBD5E1">8 GPU + 4 NVSwitch 锁定 · 内部 NVLink 放行</text>
+
+  <rect x="636" y="462" width="282" height="46" rx="6" fill="#1E293B" stroke="#475569" />
+  <text x="777" y="481" text-anchor="middle" class="tag" fill="#34D399">3. Blackwell MPT（HGX B200/B300）</text>
+  <text x="777" y="498" text-anchor="middle" class="xs" fill="#CBD5E1">原生 Inline NVLink 加密 + TEE-I/O · 取代 PPCIe</text>
+</svg>

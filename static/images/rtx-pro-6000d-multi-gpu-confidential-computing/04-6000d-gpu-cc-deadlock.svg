@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580">
+  <defs>
+    <marker id="d4-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="d4-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+    .h2 { font-size: 13px; font-weight: 700; }
+    .tag { font-size: 11px; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; }
+    .xs { font-size: 10px; font-weight: 600; }
+  </style>
+
+  <rect width="960" height="580" fill="#F8FAFC" rx="10" />
+  <text x="24" y="32" class="title">物理死结：PCIe 散卡（6000D）强行多卡开启 GPU CC 的断裂点</text>
+  <rect x="706" y="14" width="230" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" />
+  <text x="821" y="30" text-anchor="middle" class="tag" fill="#991B1B">✕ 官方不支持 CC 多卡 / P2P 断裂</text>
+
+  <rect x="110" y="52" width="140" height="32" rx="16" fill="#0F172A" />
+  <text x="180" y="72" text-anchor="middle" class="tag" fill="#FFFFFF">Client</text>
+  <line x1="180" y1="84" x2="180" y2="132" stroke="#059669" stroke-width="3.5" marker-end="url(#d4-green)" />
+
+  <g transform="translate(24, 106)">
+    <rect width="912" height="430" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2" stroke-dasharray="7,5" />
+    <g transform="translate(760, -12)">
+      <rect width="136" height="24" rx="12" fill="#334155" />
+      <text x="68" y="16" text-anchor="middle" class="xs" fill="#FFFFFF">Untrusted Host</text>
+    </g>
+
+    <g transform="translate(24, 28)">
+      <rect width="864" height="148" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="3.5" />
+      <rect x="16" y="-12" width="176" height="24" rx="6" fill="#059669" />
+      <text x="104" y="4" text-anchor="middle" class="tag" fill="#FFFFFF">🔒 CPU TEE (TDX CVM)</text>
+
+      <rect x="24" y="44" width="816" height="80" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" />
+      <text x="432" y="76" text-anchor="middle" class="h2" fill="#065F46">Keys + vLLM (TP=8) + NVIDIA Driver</text>
+      <text x="432" y="100" text-anchor="middle" class="tag" fill="#DC2626">⚠ 跨卡 AllReduce 被迫全部退化为 CPU 内存拷贝中转</text>
+    </g>
+
+    <g transform="translate(24, 200)">
+      <rect width="260" height="54" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" />
+      <text x="130" y="24" text-anchor="middle" class="h2" fill="#991B1B">IOMMU / VFIO</text>
+      <text x="130" y="42" text-anchor="middle" class="mono" fill="#B91C1C">ACS = On 强制隔离</text>
+
+      <rect x="310" y="0" width="554" height="54" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" />
+      <text x="587" y="24" text-anchor="middle" class="h2" fill="#991B1B">SWIOTLB 拷贝瓶颈 + PCIe Switch (无 NVSwitch)</text>
+      <text x="587" y="42" text-anchor="middle" class="mono" fill="#B91C1C">高频加解密拷贝 → Decode 延迟暴涨、吞吐腰斩</text>
+    </g>
+
+    <line x1="587" y1="176" x2="587" y2="198" stroke="#DC2626" stroke-width="3" stroke-dasharray="4,2" marker-end="url(#d4-red)" />
+    <line x1="587" y1="254" x2="587" y2="278" stroke="#DC2626" stroke-width="3" stroke-dasharray="4,2" marker-end="url(#d4-red)" />
+
+    <g transform="translate(24, 280)">
+      <rect width="260" height="126" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+      <text x="130" y="54" text-anchor="middle" class="h2" fill="#065F46">Intel Xeon (TDX)</text>
+      <text x="130" y="78" text-anchor="middle" class="mono" fill="#047857">硬件信任根</text>
+
+      <g transform="translate(310, 0)">
+        <rect width="554" height="126" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2" />
+        <g transform="translate(22, 20)">
+          <rect x="0" y="0" width="100" height="64" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" />
+          <text x="50" y="28" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 0-1</text>
+          <text x="50" y="48" text-anchor="middle" class="xs" fill="#047857">CPR 防火墙</text>
+
+          <rect x="136" y="0" width="100" height="64" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" />
+          <text x="186" y="28" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 2-3</text>
+          <text x="186" y="48" text-anchor="middle" class="xs" fill="#047857">CPR 防火墙</text>
+
+          <rect x="274" y="0" width="100" height="64" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" />
+          <text x="324" y="28" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 4-5</text>
+          <text x="324" y="48" text-anchor="middle" class="xs" fill="#047857">CPR 防火墙</text>
+
+          <rect x="410" y="0" width="100" height="64" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" />
+          <text x="460" y="28" text-anchor="middle" class="h2" fill="#065F46">🔒 GPU 6-7</text>
+          <text x="460" y="48" text-anchor="middle" class="xs" fill="#047857">CPR 防火墙</text>
+
+          <text x="118" y="38" text-anchor="middle" class="h2" fill="#DC2626">✕</text>
+          <text x="255" y="38" text-anchor="middle" class="h2" fill="#DC2626">✕</text>
+          <text x="392" y="38" text-anchor="middle" class="h2" fill="#DC2626">✕</text>
+        </g>
+        <text x="277" y="110" text-anchor="middle" class="tag" fill="#991B1B">✕ 显存防火墙阻断 PCIe P2P · 多卡无法直连</text>
+      </g>
+    </g>
+  </g>
+</svg>
