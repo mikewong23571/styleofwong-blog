@@ -425,11 +425,11 @@ pre:hover .copy-code,
 
 .md-content .table-wrapper > table {
     width: 100%;
-    min-width: max-content;
     margin: 0;
     border-collapse: collapse;
+    table-layout: auto;
     font-size: 0.9rem;
-    line-height: 1.6;
+    line-height: 1.62;
     font-variant-numeric: tabular-nums;
 }
 
@@ -438,21 +438,27 @@ pre:hover .copy-code,
     color: var(--primary);
     font-weight: 650;
     text-wrap: balance;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
     border-bottom: 2px solid var(--border);
 }
 
 .md-content .table-wrapper > table th,
 .md-content .table-wrapper > table td {
-    min-width: auto;
-    max-width: 360px;
-    padding: 0.68rem 0.95rem;
+    min-width: 6.5rem;
+    padding: 0.68rem 0.9rem;
     border: 0;
     border-bottom: 1px solid var(--border);
     border-inline-end: 1px solid var(--border);
     vertical-align: top;
     text-align: start;
     overflow-wrap: break-word;
+}
+
+.md-content .table-wrapper > table th:first-child,
+.md-content .table-wrapper > table td:first-child {
+    min-width: 7.5rem;
 }
 
 .md-content .table-wrapper > table th:last-child,
@@ -773,7 +779,7 @@ html {
     .md-content .table-wrapper > table th,
     .md-content .table-wrapper > table td {
         padding: 0.55rem 0.72rem;
-        max-width: 240px;
+        min-width: 6rem;
     }
 
     .md-content pre code {

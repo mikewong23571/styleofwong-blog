@@ -43,8 +43,9 @@
             })
             .filter(Boolean);
 
-        if (headings.length > 0 && 'IntersectionObserver' in window) {
+        if (headings.length > 0) {
             let activeLink = null;
+            let ticking = false;
             const setActive = (link) => {
                 if (activeLink === link) return;
                 if (activeLink) activeLink.classList.remove('toc-active');
@@ -52,25 +53,39 @@
                 if (activeLink) {
                     activeLink.classList.add('toc-active');
                     if (wideMq.matches) {
-                        activeLink.scrollIntoView({ block: 'nearest' });
+                        const tocRect = toc.getBoundingClientRect();
+                        const linkRect = activeLink.getBoundingClientRect();
+                        if (linkRect.top < tocRect.top + 48 || linkRect.bottom > tocRect.bottom - 24) {
+                            activeLink.scrollIntoView({ block: 'nearest' });
+                        }
                     }
                 }
             };
 
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    const visible = entries
-                        .filter((e) => e.isIntersecting)
-                        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-                    if (visible.length > 0) {
-                        const match = headings.find((h) => h.el === visible[0].target);
-                        if (match) setActive(match.link);
+            const updateActive = () => {
+                ticking = false;
+                const threshold = 128;
+                let current = headings[0];
+                for (let i = 0; i < headings.length; i++) {
+                    if (headings[i].el.getBoundingClientRect().top <= threshold) {
+                        current = headings[i];
+                    } else {
+                        break;
                     }
-                },
-                { rootMargin: '-84px 0px -70% 0px', threshold: 0 }
-            );
-            headings.forEach((h) => observer.observe(h.el));
-            setActive(headings[0].link);
+                }
+                setActive(current.link);
+            };
+
+            const onScroll = () => {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(updateActive);
+                }
+            };
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll, { passive: true });
+            updateActive();
         }
     }
 
