@@ -1,0 +1,111 @@
+{{- if (and (eq .Kind "page") (ne .Layout "archives") (ne .Layout "search")) }}
+<dialog id="img-lightbox" class="img-lightbox" closedby="any" aria-label="图片放大预览">
+    <button type="button" class="img-lightbox__close" aria-label="关闭预览">✕</button>
+    <div class="img-lightbox__frame">
+        <img class="img-lightbox__img" src="" alt="">
+        <p class="img-lightbox__caption"></p>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    const content = document.querySelector('.post-content.md-content');
+    if (!content) return;
+
+    // 1. Wrap Markdown data tables in an accessible scrollable region
+    content.querySelectorAll('table').forEach((table, idx) => {
+        if (table.closest('.highlighttable, .highlight, .table-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
+        wrapper.setAttribute('tabindex', '0');
+        wrapper.setAttribute('role', 'region');
+        wrapper.setAttribute('aria-label', '数据表格 ' + (idx + 1));
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+    });
+
+    // 2. Desktop sticky TOC auto-open & active section tracking
+    const toc = document.querySelector('.post-single > details.toc');
+    if (toc) {
+        const wideMq = window.matchMedia('(min-width: 1360px)');
+        const syncTocState = () => {
+            if (wideMq.matches) toc.setAttribute('open', '');
+        };
+        syncTocState();
+        wideMq.addEventListener('change', syncTocState);
+
+        const tocLinks = Array.from(toc.querySelectorAll('a[href^="#"]'));
+        const headings = tocLinks
+            .map((a) => {
+                const id = decodeURIComponent(a.getAttribute('href').slice(1));
+                const el = document.getElementById(id);
+                return el ? { el, link: a } : null;
+            })
+            .filter(Boolean);
+
+        if (headings.length > 0 && 'IntersectionObserver' in window) {
+            let activeLink = null;
+            const setActive = (link) => {
+                if (activeLink === link) return;
+                if (activeLink) activeLink.classList.remove('toc-active');
+                activeLink = link;
+                if (activeLink) {
+                    activeLink.classList.add('toc-active');
+                    if (wideMq.matches) {
+                        activeLink.scrollIntoView({ block: 'nearest' });
+                    }
+                }
+            };
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const visible = entries
+                        .filter((e) => e.isIntersecting)
+                        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    if (visible.length > 0) {
+                        const match = headings.find((h) => h.el === visible[0].target);
+                        if (match) setActive(match.link);
+                    }
+                },
+                { rootMargin: '-84px 0px -70% 0px', threshold: 0 }
+            );
+            headings.forEach((h) => observer.observe(h.el));
+            setActive(headings[0].link);
+        }
+    }
+
+    // 3. Native <dialog closedby="any"> lightbox for article figures (with Safari fallback)
+    const dialog = document.getElementById('img-lightbox');
+    if (dialog && typeof dialog.showModal === 'function') {
+        const dialogImg = dialog.querySelector('.img-lightbox__img');
+        const dialogCaption = dialog.querySelector('.img-lightbox__caption');
+        const closeBtn = dialog.querySelector('.img-lightbox__close');
+
+        closeBtn.addEventListener('click', () => dialog.close());
+
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            dialog.addEventListener('click', (event) => {
+                if (event.target !== dialog) return;
+                const rect = dialog.getBoundingClientRect();
+                const inBox =
+                    rect.top <= event.clientY &&
+                    event.clientY <= rect.top + rect.height &&
+                    rect.left <= event.clientX &&
+                    event.clientX <= rect.left + rect.width;
+                if (!inBox) dialog.close();
+            });
+        }
+
+        content.querySelectorAll('img:not(.in-text)').forEach((img) => {
+            img.addEventListener('click', () => {
+                dialogImg.src = img.currentSrc || img.src;
+                dialogImg.alt = img.alt || '';
+                dialogCaption.textContent = img.alt || '';
+                dialogCaption.hidden = !img.alt;
+                dialog.showModal();
+            });
+        });
+    }
+})();
+</script>
+{{- end }}
