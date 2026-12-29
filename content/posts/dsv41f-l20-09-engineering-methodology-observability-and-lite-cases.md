@@ -121,3 +121,4 @@ summary: "跳出具体卡型与算子，沉淀 12 天人机高强度协作背后
 
 ### 系列导航
 - **上一篇**：[第 8 篇：L20 硬件算力锁验证结论，以及“单核提速 13.7% 却整机退化”的回滚复盘](/posts/dsv41f-l20-08-silicon-wall-and-honest-rollback/)
+- **下一篇**：[第 10 篇：从 42M 到 1 亿 Token——三区动态索引分层、线性链无损快照压缩与 64 路并发](/posts/dsv41f-l20-10-from-42m-to-100m-dynamic-index-tiering-and-cc64/)
